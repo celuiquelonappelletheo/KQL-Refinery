@@ -19,7 +19,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Sans dépôt distant, décompresse l'archive et lance `./install.sh` au même endroit. `install.sh` ne reclône pas.
+Sans dépôt distant, décompresse l'archive et lance `./install.sh` au même endroit. `install.sh` ne reclône pas. En root, dans Docker par exemple, il se passe de `sudo`.
 
 ## Lancer un audit
 
@@ -38,3 +38,15 @@ PYTHONPATH=. python3 -m sentinel_audit rules.json watchlists.json -o rapport.csv
 . ./.env
 PYTHONPATH=. python3 -m unittest tests.test_audit tests.test_graph
 ```
+
+## Docker
+
+Même install, dans une image Debian 12. La construction lance les tests. Sans argument, le conteneur audite l'exemple et écrit le CSV sur la sortie standard.
+
+```sh
+docker build -t registre .
+docker run --rm registre
+docker run --rm -v "$PWD:/data" -u "$(id -u):$(id -g)" registre /data/rules.json /data/watchlists.json -o /data/rapport.csv
+```
+
+Le dernier écrit `rapport.csv` à côté de tes exports.
