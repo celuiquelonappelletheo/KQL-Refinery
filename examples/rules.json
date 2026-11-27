@@ -1,0 +1,49 @@
+{
+  "value": [
+    {
+      "name": "rule-connu-bon",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Client VPN hors socle",
+        "enabled": true,
+        "query": "DeviceProcessEvents\n| where TimeGenerated > ago(1d)\n| where InitiatingProcessFileName !in (_GetWatchlist('ClientsVPN') | project SearchKey)\n"
+      }
+    },
+    {
+      "name": "rule-exclusion",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Echecs VPN",
+        "enabled": true,
+        "query": "let Allow = _GetWatchlist('ExceptionsVPN');\nSigninLogs\n| where TimeGenerated > ago(1d)\n| where ResultType == 0\n| where IPAddress !in (Allow)\n| summarize Attempts = count() by UserPrincipalName\n| where Attempts > 5\n| where UserPrincipalName !in ('svc_backup@contoso.com', 'svc_monitor@contoso.com')\n"
+      }
+    },
+    {
+      "name": "rule-perimetre-blacklist",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "VPN vers indicateur",
+        "enabled": false,
+        "query": "CommonSecurityLog\n| where DeviceName in ('vpn-1', 'vpn-2')\n| where DestinationIP in ('8.8.8.8', '1.2.3.4')\n| where Activity has 'deny'\n"
+      }
+    },
+    {
+      "name": "rule-fusion",
+      "kind": "Fusion",
+      "properties": {
+        "displayName": "Fusion ignoree",
+        "enabled": true,
+        "query": "SecurityAlert | take 1"
+      }
+    },
+    {
+      "name": "rule-comment",
+      "kind": "NRT",
+      "properties": {
+        "displayName": "Commentaire piege",
+        "enabled": true,
+        "query": "SigninLogs\n| where TimeGenerated > ago(1h)\n// | where IPAddress !in ('9.9.9.9')\n| where EventID == 4624\n| where UserPrincipalName != 'ada@contoso.com'\n"
+      }
+    }
+  ]
+}
