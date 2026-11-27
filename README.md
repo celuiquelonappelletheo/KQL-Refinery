@@ -13,8 +13,8 @@ Dépose ce dossier dans un dépôt, puis :
 ```sh
 sudo apt-get update
 sudo apt-get install -y git ca-certificates
-git clone <url-du-depot> registre
-cd registre
+git clone https://github.com/celuiquelonappelletheo/KQL-Refinery.git
+cd KQL-Refinery
 chmod +x install.sh
 ./install.sh
 ```
